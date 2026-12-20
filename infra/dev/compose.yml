@@ -45,6 +45,8 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8125:8025"
+      # Reception SMTP pour le forum (qui tourne a part, dans son propre conteneur) : adresse du pont Docker.
+      - "172.17.0.1:1025:1025"
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "1"
       MP_SMTP_AUTH_ALLOW_INSECURE: "1"
