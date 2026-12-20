@@ -7,3 +7,5 @@ Tout ce qui sert à faire tourner le site est en logiciel libre et se trouve ici
 État : mise en place. La licence et l'architecture sont en cours de choix.
 
 Le logiciel CoproScope lui-même est un autre dépôt, privé pour l'instant.
+
+Plan complet : [docs/plan.md](docs/plan.md)
