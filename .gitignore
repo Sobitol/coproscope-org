@@ -1,0 +1,11 @@
+# Jamais dans le depot public : mots de passe, cles, donnees.
+.env
+*.env
+!.env.example
+*.key
+*.pem
+secrets/
+data/
+backups/
+*.sql
+*.dump

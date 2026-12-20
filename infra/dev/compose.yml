@@ -1,0 +1,54 @@
+# Essais en local : liste de mails (Listmonk) et fausse boite aux lettres (Mailpit).
+# Rien n'est ouvert sur internet : les ports ne sont exposes que sur cette machine.
+# Lancer : docker compose --env-file .env up -d   (copier .env.example en .env avant)
+
+services:
+  base:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: listmonk
+      POSTGRES_PASSWORD: ${LISTMONK_DB_PASSWORD:?a definir dans .env}
+      POSTGRES_DB: listmonk
+    volumes:
+      - base_listmonk:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U listmonk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  liste:
+    image: listmonk/listmonk:latest
+    restart: unless-stopped
+    depends_on:
+      base:
+        condition: service_healthy
+    command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"]
+    ports:
+      - "127.0.0.1:9100:9000"
+    environment:
+      LISTMONK_app__address: 0.0.0.0:9000
+      LISTMONK_db__user: listmonk
+      LISTMONK_db__password: ${LISTMONK_DB_PASSWORD}
+      LISTMONK_db__database: listmonk
+      LISTMONK_db__host: base
+      LISTMONK_db__port: 5432
+      LISTMONK_db__ssl_mode: disable
+      LISTMONK_ADMIN_USER: ${LISTMONK_ADMIN_USER:?a definir dans .env}
+      LISTMONK_ADMIN_PASSWORD: ${LISTMONK_ADMIN_PASSWORD:?a definir dans .env}
+    volumes:
+      - uploads_listmonk:/listmonk/uploads
+
+  fausse-boite:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8125:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+volumes:
+  base_listmonk:
+  uploads_listmonk:
