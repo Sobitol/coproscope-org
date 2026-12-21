@@ -40,6 +40,16 @@ services:
     volumes:
       - uploads_listmonk:/listmonk/uploads
 
+  entree-publique:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - liste
+    ports:
+      - "127.0.0.1:9101:9101"
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
+
   fausse-boite:
     image: axllent/mailpit:latest
     restart: unless-stopped
