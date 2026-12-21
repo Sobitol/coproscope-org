@@ -64,6 +64,7 @@ print("connexion administration : ok")
 # 2. Reglages : envoi vers la fausse boite, adresse du site
 reglages = json.loads(appel(BASE + "/api/settings"))["data"]
 reglages["app.root_url"] = BASE
+reglages["app.lang"] = "fr"
 smtp = reglages["smtp"][0]
 smtp.update(
     {
@@ -86,6 +87,19 @@ time.sleep(6)  # Listmonk redemarre apres un changement de reglages
 # 3. Liste publique a double confirmation
 listes = json.loads(appel(BASE + "/api/lists"))["data"]["results"]
 publique = next(l for l in listes if l["type"] == "public" and l["optin"] == "double")
+if publique["name"] == "Opt-in list":
+    appel(
+        BASE + "/api/lists/%d" % publique["id"],
+        methode="PUT",
+        json_corps={
+            "name": "Liste d'attente CoproScope",
+            "type": "public",
+            "optin": "double",
+            "tags": publique.get("tags") or [],
+            "description": "Soyez prévenu de l'ouverture de CoproScope.",
+        },
+    )
+    publique["name"] = "Liste d'attente CoproScope"
 print("liste d'essai :", publique["name"])
 
 # 4. Inscription d'essai par le formulaire public
